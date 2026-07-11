@@ -6,6 +6,13 @@ from .config import Config
 
 from web3 import Web3
 from solcx import compile_standard, install_solc
+import solcx.install
+
+# py-solc-x 2.0.3 downloads compilers from solc-bin.ethereum.org, which has been
+# retired and no longer resolves -- install_solc() would fail with a DNS/ConnectionError.
+# Repoint it at the maintained official Solidity mirror so downloads work on any machine.
+solcx.install.BINARY_DOWNLOAD_BASE = "https://binaries.soliditylang.org/{}-amd64/{}"
+
 install_solc('0.8.24')
 
 

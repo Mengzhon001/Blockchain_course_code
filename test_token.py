@@ -62,3 +62,63 @@ print(f"Recipient balance: {balance}")
 token.burn(user_account, 1234568)
 balance = token.balance_of(user_account)
 print(f"Recipient balance: {balance}")
+
+
+# ------------------------------------- approve / transferFrom test ---------------------------------------------- #
+# Account A approves account B for an allowance, then account B (the spender) calls
+# transferFrom to move A's tokens to a third address.
+#
+# Deterministic ganache accounts (ganache-cli --deterministic):
+#   account A (owner/approver) -> index 1
+#   account B (spender)        -> index 2
+#   third address (recipient)  -> index 3
+account_a_private_key = '0x6cbed15c793ce57650b9877cf6fa156fbef513c4e6134f022a85b1ffdd59b2a1'
+account_b_private_key = '0x6370fd033278c143179d81c5526140625662b8daa446c22ee2d73db3707e620c'
+
+account_a = web3_instance.eth.account.from_key(account_a_private_key)
+account_b = web3_instance.eth.account.from_key(account_b_private_key)
+third_address = Web3.to_checksum_address('0xE11BA2b4D45Eaed5996285a24349AA139d1EABBa')
+
+# Token handle acting as account A (owner). Its transactions are signed with A's key.
+token_a = AluminumToken(
+    web3_instance=web3_instance,
+    private_key=account_a_private_key,
+    aluminum_contract_abi=testContract_abi,
+    aluminum_contract_deployed_bytecode=testContract_bytecode,
+)
+token_a.import_token_contract(deployed_addr)
+
+# Token handle acting as account B (spender). Its transactions are signed with B's key.
+token_b = AluminumToken(
+    web3_instance=web3_instance,
+    private_key=account_b_private_key,
+    aluminum_contract_abi=testContract_abi,
+    aluminum_contract_deployed_bytecode=testContract_bytecode,
+)
+token_b.import_token_contract(deployed_addr)
+
+# Give account A a balance to work with (admin/deployer mints).
+mint_amount = 1_000_000
+token.mint(account_a.address, mint_amount)
+print(f"\n[approve/transferFrom] Account A balance after mint: {token.balance_of(account_a.address)}")
+
+# 1) Account A approves account B for an allowance.
+allowance_amount = 400_000
+token_a.approve(account_b.address, allowance_amount)
+print(f"[approve/transferFrom] Allowance A -> B after approve: "
+      f"{token.allowance(account_a.address, account_b.address)}")
+
+# 2) Account B moves A's tokens to the third address via transferFrom.
+transfer_amount = 250_000
+token_b.transfer_from(account_a.address, third_address, transfer_amount)
+
+# 3) Verify the resulting balances and the remaining allowance.
+print(f"[approve/transferFrom] Account A balance:        {token.balance_of(account_a.address)}")
+print(f"[approve/transferFrom] Third address balance:    {token.balance_of(third_address)}")
+print(f"[approve/transferFrom] Remaining allowance A->B: "
+      f"{token.allowance(account_a.address, account_b.address)}")
+
+assert token.balance_of(third_address) == transfer_amount
+assert token.balance_of(account_a.address) == mint_amount - transfer_amount
+assert token.allowance(account_a.address, account_b.address) == allowance_amount - transfer_amount
+print("[approve/transferFrom] All assertions passed.")

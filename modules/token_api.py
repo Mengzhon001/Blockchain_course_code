@@ -49,9 +49,34 @@ class AluminumToken:
         ).build_transaction(self._build_txn_params())
         self._send_txn(transaction)
 
+    def approve(self, spender_address: str, amount: int):
+        # Signed by this instance's account (the token owner); grants `spender_address`
+        # permission to spend up to `amount` of the owner's tokens.
+        transaction = self.aluminum_contract.functions.approve(
+            Web3.to_checksum_address(spender_address),
+            amount
+        ).build_transaction(self._build_txn_params())
+        self._send_txn(transaction)
+
+    def transfer_from(self, from_address: str, to_address: str, amount: int):
+        # Signed by this instance's account (the spender); moves `amount` from
+        # `from_address` to `to_address`, drawing down the allowance granted to the spender.
+        transaction = self.aluminum_contract.functions.transferFrom(
+            Web3.to_checksum_address(from_address),
+            Web3.to_checksum_address(to_address),
+            amount
+        ).build_transaction(self._build_txn_params())
+        self._send_txn(transaction)
+
     def balance_of(self, address: str) -> int:
         return self.aluminum_contract.functions.balanceOf(
             Web3.to_checksum_address(address)
+        ).call()
+
+    def allowance(self, owner_address: str, spender_address: str) -> int:
+        return self.aluminum_contract.functions.allowance(
+            Web3.to_checksum_address(owner_address),
+            Web3.to_checksum_address(spender_address)
         ).call()
 
     def update_admin(self, new_admin_address: str):

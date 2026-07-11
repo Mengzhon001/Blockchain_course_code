@@ -1,1 +1,25 @@
-venv
+# --- Environment ---
+# NOTE: .env is intentionally committed for this course (shared TESTNET keys only).
+# Never put real-value or mainnet keys in it.
+
+# --- Python virtual environment (each student creates their own) ---
+venv/
+.venv/
+
+# --- Python caches / build artifacts ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- Solidity / py-solc-x compiler cache ---
+.solcx/
+
+# --- OS / editor junk ---
+.DS_Store
+.idea/
+.vscode/
+
+# --- Local AI-assistant tooling (not course material) ---
+.claude/
+.codex/
