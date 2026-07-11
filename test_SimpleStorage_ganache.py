@@ -2,6 +2,13 @@
 ganache-cli --fork --deterministic
 '''
 from solcx import compile_standard, install_solc
+import solcx.install
+
+# py-solc-x 2.0.3 downloads compilers from solc-bin.ethereum.org, which has been
+# retired and no longer resolves. Repoint it at the maintained official Solidity mirror
+# so install_solc() works on a freshly cloned machine.
+solcx.install.BINARY_DOWNLOAD_BASE = "https://binaries.soliditylang.org/{}-amd64/{}"
+
 install_solc('0.6.0') # here we need to install solc, which is a littkle bit different from the video
 import json
 from web3 import Web3

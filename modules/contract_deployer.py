@@ -69,7 +69,7 @@ class ContractDeployer:
         with open(f"{Config.CONTRACT_DIR}{self.target_contract_file}.json", 'w') as file:
             json.dump(compiled_sol, file)
 
-    def target_contract_deploy(self, constructor_args: list):
+    def target_contract_deploy(self, constructor_args: list, gas_limit: int = 10_000_000, gas_price: int = 10):
 
         # Load compiled JSON
         with open(f"{Config.CONTRACT_DIR}{self.target_contract_file}.json", 'r') as file:
@@ -86,8 +86,8 @@ class ContractDeployer:
         transaction = bot_contract.constructor(*constructor_args).build_transaction({
             'from': self.account.address,
             'nonce': self.web3_instance.eth.get_transaction_count(self.account.address),
-            'gas': 10_000_000,
-            'gasPrice': Web3.to_wei(10, 'gwei'),
+            'gas': gas_limit,
+            'gasPrice': Web3.to_wei(gas_price, 'gwei'),
         })
 
         # Sign and send

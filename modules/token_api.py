@@ -11,12 +11,14 @@ class AluminumToken:
         private_key,
         aluminum_contract_abi,
         aluminum_contract_deployed_bytecode,
-        gas_price=10
+        gas_price=10,
+        gas_limit=10_000_000
     ) -> None:
         self.web3_instance = web3_instance
         self.private_key = private_key
         self.account = self.web3_instance.eth.account.from_key(private_key)
         self.gas_price = gas_price
+        self.gas_limit = gas_limit
 
         self.aluminum_contract_abi = aluminum_contract_abi
         self.aluminum_contract_deployed_bytecode = aluminum_contract_deployed_bytecode
@@ -100,6 +102,6 @@ class AluminumToken:
         return {
             'from': self.account.address,
             'nonce': self.web3_instance.eth.get_transaction_count(self.account.address, "pending"),
-            'gas': 10_000_000,
+            'gas': self.gas_limit,
             'gasPrice': Web3.to_wei(self.gas_price, 'gwei'),
         }
