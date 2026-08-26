@@ -1,5 +1,5 @@
 '''
-ganache-cli --fork --deterministic
+ganache --server.port 8545 --chain.chainId 1337 --wallet.deterministic
 '''
 from solcx import compile_standard, install_solc
 import solcx.install
@@ -44,15 +44,31 @@ bytecode = compiled_sol['contracts']['SimpleStorage.sol']['SimpleStorage']['evm'
 # get ABI
 abi = compiled_sol['contracts']['SimpleStorage.sol']['SimpleStorage']['abi']
 
-# use Ganache to work as a simulated blockchain and test the code
-# for connecting to Ganache
-w3 = Web3(Web3.HTTPProvider('HTTP://127.0.0.1:8545'))
-chain_id = 1337
+# Use Ganache as a simulated blockchain.
+# Ganache must be running in a separate terminal before this script is run.
+ganache_url = 'http://127.0.0.1:8545'
+w3 = Web3(Web3.HTTPProvider(ganache_url, request_kwargs={'timeout': 5}))
+
+if not w3.is_connected():
+    raise ConnectionError(
+        f'Cannot reach Ganache at {ganache_url}. Start it in another terminal with:\n'
+        '  ganache --server.port 8545 --chain.chainId 1337 --wallet.deterministic'
+    )
+
+# Read the value from the running node so the signed transaction always uses the
+# chain Ganache is actually serving.
+chain_id = w3.eth.chain_id
 
 private_key = os.getenv('PRIVATE_KEY') # here the private key need to start with 0x
 
 account = w3.eth.account.from_key(private_key)
 my_address = account.address
+
+if w3.eth.get_balance(my_address) == 0:
+    raise ValueError(
+        f'{my_address} has no ETH on Ganache. Set PRIVATE_KEY to one of the '\
+        'accounts printed by the deterministic Ganache instance.'
+    )
 # create the contract on python
 SimpleStorage = w3.eth.contract(abi=abi, bytecode = bytecode)
 

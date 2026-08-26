@@ -53,9 +53,9 @@ abi = compiled_sol['contracts']['SimpleStorage.sol']['SimpleStorage']['abi']
 # fill the httpProvider with the link of endpoints on infura (connect ot sepolia)
 w3 = Web3(Web3.HTTPProvider('https://sepolia.infura.io/v3/17d4c8bb06384ff4a0b03994a7f259fc'))
 chain_id = 11155111 # just google for the chain id (here it is for ethereum sepolia)
-my_address = '0x386B8ABf4B4c4a97B9488384a15efdCc3e679376' # the address for your own
+my_address = '0x0Ec580E78D6d9b5490A7A7202Fb41ba3c47D493d' # the address for your own
 # use .env to access the private key, make sure NOT push the .env file to git
-private_key = os.getenv('PRIVATE_KEY_SEPOLIA') # here the private key need to start with 0x
+private_key = os.getenv('PRIVATE_KEY_SEPOLIA_2') # here the private key need to start with 0x
 
 
 # create the contract on python
